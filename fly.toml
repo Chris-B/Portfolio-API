@@ -1,0 +1,37 @@
+# Fly.io configuration for Portfolio API
+# Deploy with: fly launch --no-deploy && fly secrets set ... && fly deploy
+
+app = "portfolio-api"
+primary_region = "pdx"  # Portland, Oregon - closest to us-west-2
+
+[build]
+
+[env]
+  PORT = "8080"
+  RHUBARB_FALLBACK_PATH = "/opt/rhubarb/rhubarb"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "suspend"  # Suspend after 5min idle (keeps warm, saves cost)
+  auto_start_machines = true
+  min_machines_running = 1  # Always keep 1 machine running for zero cold starts
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "requests"
+    hard_limit = 50
+    soft_limit = 25
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[checks]
+  [checks.health]
+    port = 8080
+    type = "http"
+    interval = "30s"
+    timeout = "5s"
+    path = "/api/health"
